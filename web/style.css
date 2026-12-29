@@ -1,0 +1,69 @@
+:root{color-scheme:dark;font:17px/1.5 system-ui,"Apple SD Gothic Neo",sans-serif;color:#f5f8ff;background:#030610}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 62% 45%,#10203a66,transparent 60%),radial-gradient(ellipse at 15% 10%,#24245055,transparent 50%);word-break:keep-all}
+#sky,#scene,#stage{position:absolute;inset:0;width:100%;height:100%}
+#sky{position:fixed;z-index:-1}
+button{font:inherit;font-weight:650;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:24px;border:1px solid #a3beef42;background:#10192de8;color:inherit;touch-action:manipulation}
+button:hover{background:#253859;border-color:#8cb6f6}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe18c;outline-offset:3px}
+button:active{background:#324564}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,nav,h1,#controls,#keys,.zoom{display:flex;align-items:center;gap:12px;justify-content:center}
+header{justify-content:space-between;padding:22px 3vw 5px}
+nav{flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:clamp(23px,2.1vw,34px);letter-spacing:-.05em}
+h1 svg{width:42px;height:42px;color:#ffcc61;filter:drop-shadow(0 0 10px #ffae3860)}
+main{position:relative;flex:1;min-height:340px}
+#stage{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.body{position:absolute;left:0;top:0;display:block;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:none;background:none!important;cursor:inherit;will-change:transform}
+.body span{position:absolute;white-space:nowrap;line-height:26px;padding:0 4px;font-size:18px;font-weight:700;text-shadow:0 1px 4px #000,0 1px 5px #000,0 0 8px #020716;border-radius:7px}
+.body small{font-size:15px;margin-left:5px;color:#c9d5ec;font-weight:550}
+.body:hover span,.body:focus-visible span,.body[aria-pressed=true] span{background:#162139;color:#ffdc8a}
+.body:hover,.body:focus-visible,.body[aria-pressed=true]{box-shadow:0 0 0 2px #ffe6a394}
+#stage[style*="grab"] .body{cursor:inherit}
+.body{cursor:pointer}
+aside,dialog{border:1px solid #829ed864;background:#0c152af7;border-radius:21px;color:inherit;padding:22px;box-shadow:0 16px 50px #0006}
+aside{position:absolute;top:8px;right:3%;max-width:min(350px,94%);z-index:12;font-size:18px}
+aside strong{display:block;font-size:24px;margin-bottom:6px}
+aside small{display:block;margin-top:8px;color:#bcd3ff;font-size:16px}
+aside button,form button{float:right;min-width:44px;padding:0;font-size:26px;line-height:1}
+dialog{width:min(92%,630px);max-height:88dvh;font-size:18px;padding:26px}
+dialog::backdrop{background:#020613bd}
+h2{font-size:23px;color:#ffd27b;margin:6px 0 14px}
+a{color:#83dcff}
+footer{text-align:center;padding:0 12px 18px}
+#hint{color:#d7e2f8}
+#controls{margin:12px 0 15px}
+#play{background:#ffd16f;color:#171222;min-width:146px;font-size:20px;min-height:54px;border-radius:30px;box-shadow:0 3px 24px #ffa7341f}
+#play:hover{background:#ffdf9b}
+#play svg{fill:currentColor;stroke:none}
+.zoom{border-radius:28px;border:1px solid #a3beef42;background:#10192de8;gap:0}
+.zoom button{background:transparent;border:0;font-size:26px;padding:0;width:48px}
+.zoom button:hover{background:#253859}
+output{min-width:60px;font-weight:650;font-variant-numeric:tabular-nums}
+#keys{gap:26px;color:#dbe5fc;flex-wrap:wrap}
+kbd{background:#192337;border:1px solid #46516a;padding:2px 8px;border-radius:6px;font:600 16px system-ui}
+#note{font-size:15px;color:#abbcd7;margin:9px auto 0}
+@media(max-width:900px){
+  header{flex-wrap:wrap;justify-content:center;padding:10px;gap:7px}
+  h1 svg{width:33px;height:33px}
+  nav{gap:6px}
+  #keys{gap:7px 15px;font-size:15px}
+  #hint{font-size:16px}
+  #note{font-size:14px}
+  button{padding:6px 12px;font-size:16px}
+}
+@media(max-width:600px){
+  .body span{font-size:16px}
+  .body small{font-size:14px}
+  #controls{gap:6px;flex-wrap:wrap;margin:8px auto}
+  #play{font-size:17px;min-width:0;min-height:46px}
+  #reset svg{display:none}
+  .zoom button{width:36px}
+  output{min-width:50px;font-size:15px}
+  main{min-height:365px}
+  footer{padding:0 7px 12px}
+  nav button{font-size:15px;padding:5px 10px}
+  kbd{font-size:14px}
+}

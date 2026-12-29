@@ -1,0 +1,50 @@
+// Run the real script order and event handlers with a minimal DOM/Canvas double.
+const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
+const html=fs.readFileSync('web/index.html','utf8');
+const draws=[];
+const gradient={addColorStop(){}};
+const ctx=new Proxy({
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+  createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,
+  drawImage(image,...args){assert.ok(image && args.every(Number.isFinite));draws.push(args)},
+  ellipse(x,y,a,b){assert.ok(a>=0 && b>=0)},
+  arc(x,y,r){assert.ok(r>=0)}
+},{get:(o,k)=>o[k]??(()=>{})});
+class Element extends EventTarget{
+  constructor(){super();this.style={};this.firstChild={style:{}};this.clientWidth=1200;this.clientHeight=650}
+  getContext(){ctx.canvas=this;return ctx}
+  setAttribute(k,v){this[k]=v}
+  append(){}
+  matches(q){return q===':focus-visible'}
+  getBoundingClientRect(){return {left:0,top:0,width:1200,height:650}}
+  focus(){}
+  showModal(){this.open=true}
+}
+const els=Object.fromEntries([...html.matchAll(/id="(.*?)"/g)].map(m=>[m[1],new Element()]));
+const env=vm.createContext({
+  document:{createElement:()=>new Element(),getElementById:id=>els[id]},
+  window:new Element(),performance:{now:()=>0},innerWidth:1200,innerHeight:850,
+  ResizeObserver:class{observe(){}},requestAnimationFrame:f=>env.frameCallback=f,
+  matchMedia:()=>({matches:false})
+});
+const run=script=>vm.runInContext(script,env);
+for(const [,file] of html.matchAll(/<script src="(.*?)"/g)) run(fs.readFileSync('web/'+file,'utf8'));
+const tick=ms=>env.frameCallback(ms);
+tick(16);
+assert.equal(draws.length,9);
+const earth=run('labels.get(planets[2])');
+earth.onpointerenter({pointerType:'mouse'});
+assert.equal(els.name.textContent,'지구');
+earth.onpointerleave();
+assert.equal(els.info.hidden,true);
+earth.onfocus();assert.equal(els.info.hidden,false);
+earth.onblur();earth.onclick();assert.equal(els.name.textContent,'지구');
+els.close.onclick();assert.equal(els.info.hidden,true);
+els.play.onclick();
+const frozen=run('state.elapsed');
+tick(50);assert.equal(run('state.elapsed'),frozen);
+els.plus.onclick();tick(60);assert.equal(els.zoom.textContent,'125%');
+els.reset.onclick();els.play.onclick();tick(100);
+assert.ok(run('state.elapsed')>frozen);
+assert.equal(els.zoom.textContent,'100%');
+console.log('PASS: script loading, rendering, hover, focus, tap, pause, zoom and reset');

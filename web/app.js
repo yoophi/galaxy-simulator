@@ -1,0 +1,166 @@
+const $=id=>document.getElementById(id);
+const stage=$('stage'), canvas=$('scene'), c=canvas.getContext('2d');
+let w,h,dpr,dirty=true,last=performance.now(),mode='solar';
+const solar={cam:newCamera(),running:true,elapsed:0};
+let state=solar;
+const labels=new Map();
+let pinned=null,preview=null;
+function showInfo(body){
+  $('info').hidden=!body;
+  for(const [b,el] of labels) el.setAttribute('aria-pressed',String(pinned===b));
+  if(!body)return;
+  $('name').textContent=body.name;
+  $('name').style.color=body.color;
+  $('fact').textContent=body.fact;
+  $('detail').textContent=body===halley?'1P/Halley · 1968년 기준 근사 궤도예요. 현재 위치와 달라요.':
+    body===sun?'태양계의 중심에 있어요.':
+    '한 바퀴 도는 시간은 약 '+(body.days<730?Math.round(body.days)+'일':(body.days/365.25).toFixed(1)+'년')+'이에요. 지름을 약 '+body.factor+'배 키웠어요.';
+  const right=labels.get(body).getBoundingClientRect().left>w/2;
+  $('info').style.left=right?'3%':'auto';
+  $('info').style.right=right?'auto':'3%';
+}
+function dismiss(){
+  pinned=preview=null;
+  showInfo(null);
+}
+for(const body of bodies){
+  const el=document.createElement('button');
+  el.className='body';
+  el.innerHTML='<span>'+body.name+(body.factor?'<small>'+body.factor+'배</small>':'')+'</span>';
+  el.setAttribute('aria-label',body.name+'. '+body.fact+(body.factor?' 지름 약 '+body.factor+'배 확대.':''));
+  el.setAttribute('aria-pressed','false');
+  if(body===sun||body===halley)el.style.color=body.color;
+  const show=()=>{preview=body;showInfo(body)};
+  const hide=()=>{if(preview===body){preview=null;showInfo(pinned)}};
+  el.onpointerenter=e=>{if(e.pointerType!=='touch' && !e.buttons && !pinned)show()};
+  el.onpointerleave=hide;
+  el.onfocus=()=>{if(el.matches(':focus-visible'))show()};
+  el.onblur=hide;
+  el.onclick=()=>{pinned===body?dismiss():(pinned=body,showInfo(body))};
+  stage.append(el);
+  labels.set(body,el);
+}
+$('close').onclick=dismiss;
+canvas.onclick=dismiss;
+$('guide').onclick=()=>{$('help').showModal()};
+function invalidate(){dirty=true;dismiss()}
+const resetInput=bindCamera(stage,()=>state.cam,invalidate);
+function resetView(){
+  state.cam=newCamera();
+  invalidate();
+}
+$('reset').onclick=resetView;
+for(const [key,factor] of [['minus',.8],['plus',1.25]]){
+  $(key).onclick=()=>{zoomAt(state.cam,factor);invalidate()};
+}
+function playback(){
+  $('play').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+
+    (state.running?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3l15 9-15 9z')+'"/></svg>'+
+    (state.running?'일시정지':'재생');
+}
+$('play').onclick=()=>{state.running=!state.running;playback()};
+window.addEventListener('keydown',e=>{
+  if($('help').open)return;
+  if(e.key==='Escape')dismiss();
+  if(!e.key.startsWith('Arrow') || e.target.matches('input') || e.metaKey || e.ctrlKey)return;
+  e.preventDefault();
+  const cam=state.cam;
+  cam.yaw+=.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+  cam.pitch=clamp(cam.pitch+.12*((e.key==='ArrowUp')-(e.key==='ArrowDown')),-Math.PI/2,Math.PI/2);
+  invalidate();
+});
+function resize(){
+  w=stage.clientWidth;h=stage.clientHeight;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const sky=$('sky');
+  sky.width=innerWidth*dpr;sky.height=innerHeight*dpr;
+  const bg=sky.getContext('2d');
+  bg.scale(dpr,dpr);stars(bg,innerWidth,innerHeight);
+  dirty=true;
+}
+new ResizeObserver(resize).observe(stage);
+window.addEventListener('resize',resize);
+
+function placeLabels(items){
+  const occupied=[];
+  for(const item of items){
+    const {x,y,r,body}=item,el=labels.get(body),caption=el.firstChild;
+    const size=Math.max(40,2*r);
+    el.style.width=el.style.height=size+'px';
+    el.style.transform='translate('+(x-size/2)+'px,'+(y-size/2)+'px)';
+    const hw=body.factor?49:body===sun?24:46;
+    let best=Infinity,lx=x,ly=y;
+    const gap=r+(body.id==='saturn'?25:21);
+    for(const [dx,dy] of [[0,gap],[0,-gap],[r+hw+8,0],[-r-hw-8,0],[0,gap+28],[0,-gap-28]]){
+      const u=clamp(x+dx,hw,w-hw),v=clamp(y+dy,15,h-15);
+      let cost=Math.hypot(x+dx-u,y+dy-v);
+      for(const other of items){
+        if(Math.abs(u-other.x)<hw+other.r && Math.abs(v-other.y)<16+other.r)cost+=120;
+      }
+      for(const rect of occupied)if(Math.abs(u-rect.u)<hw+rect.hw && Math.abs(v-rect.v)<28)cost+=150;
+      if(cost<best){best=cost;lx=u;ly=v}
+      if(!cost)break;
+    }
+    if(x<-r || x>w+r || y<-r || y>h+r) {
+      caption.style.visibility='hidden';
+    }else{
+      caption.style.visibility='';
+      caption.style.left=lx-x+size/2+'px';caption.style.top=ly-y+size/2+'px';
+      caption.style.transform='translate(-50%,-50%)';
+      occupied.push({u:lx,v:ly,hw});
+    }
+  }
+}
+const fullPath=[];
+// Sample more often near perihelion, where the comet moves fastest.
+for(let i=-300;i<=300;i++){
+  const f=i/300;
+  fullPath.push(displayedComet(halley.tp+halley.days*.5*f**3,false));
+}
+function path(points,screen,color,width,dash=[]){
+  c.beginPath();
+  for(const v of points){
+    const [x,y]=screen(v);
+    c.lineTo(x,y);
+  }
+  c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function render(){
+  const cam=state.cam;
+  const scale=Math.min((w-96)/1110,(h-96)/580)*cam.zoom;
+  const center={x:w/2+cam.x,y:h/2+cam.y};
+  const screen=v=>{
+    const [x,y,z]=project(v,cam);
+    return [center.x+x*scale,center.y+y*scale,z];
+  };
+  c.clearRect(0,0,w,h);
+  for(const p of planets){
+    c.beginPath();
+    c.ellipse(center.x,center.y,p.orbit*scale,p.orbit*scale*Math.abs(Math.sin(cam.pitch)),0,0,TAU);
+    c.strokeStyle='#a3c8ff57';c.lineWidth=1.15;c.stroke();
+  }
+  path(fullPath,screen,'#79e0f597',1.6,[6,7]);
+  const items=bodies.map(body=>{
+    const [x,y,z]=screen(position(body,state.elapsed));
+    return {body,x,y,z,r:body.size*scale};
+  });
+  placeLabels(items);
+  items.sort((a,b)=>a.z-b.z).forEach((p,i)=>{
+    labels.get(p.body).style.zIndex=i+1;
+    paintBody(c,p,center);
+  });
+  $('zoom').textContent=Math.round(cam.zoom*100)+'%';
+}
+function frame(now){
+  const dt=clamp((now-last)/1000,0,.1);
+  last=now;
+  if(state.running&&!$('help').open){
+    state.elapsed+=dt*6;
+    dirty=true;
+  }
+  if(dirty){render();dirty=false}
+  requestAnimationFrame(frame);
+}
+resize();playback();requestAnimationFrame(frame);
