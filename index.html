@@ -1,45 +1,60 @@
 <!doctype html>
 <html lang="ko">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>태양계 여행</title>
-<style>
-body{background:#050918;color:white;margin:0;text-align:center;font:16px system-ui}
-canvas{display:block;width:100%;height:80vh}
-button{background:#ffcc64;color:#191507;font:bold 20px system-ui;border:0;border-radius:32px;padding:12px 25px}
-p{margin:10px;color:#c6d3eb}
-</style>
-<canvas></canvas>
-<button>Ⅱ 일시정지</button>
-<p>행성 크기는 태양 기준 확대 배율로 표시합니다. 거리는 압축했습니다.<br>원형 궤도로 그린 근사 모형이며 실제 천체 위치와 다릅니다.</p>
-<script>
-const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'), button=document.querySelector('button')
-let running=true,t=0,last=performance.now()
-button.onclick=()=>{running=!running;button.textContent=running?'Ⅱ 일시정지':'▶ 재생'}
-const planets=[
-['수성',2440,7,'#baa89c',0.2],['금성',6052,11,'#ffcb83',2.7],
-['지구',6371,12,'#409aff',4],['화성',3390,9,'#f36f49',5.5],
-['목성',69911,29,'#eac49d',0.6],['토성',58232,24,'#fcd780',2.8],
-['천왕성',25362,17,'#8ae0ed',3.8],['해왕성',24622,17,'#5487ff',5.9]]
-function frame(now){
-if(running)t+=(now-last)/1000
-last=now
-const w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight,s=Math.min(w/1200,h/650)
-c.translate(w/2,h/2)
-c.font='bold 16px system-ui';c.textAlign='center'
-function ball(x,y,r,color,name){
-c.fillStyle=color;c.beginPath();c.arc(x,y,r*s,0,Math.PI*2);c.fill()
-c.fillStyle='white';c.fillText(name,x,y+r*s+20)
-}
-c.shadowBlur=45;c.shadowColor='orange';ball(0,0,40,'#ffca41','태양');c.shadowBlur=0
-planets.forEach(([name,km,r,color,a],i)=>{
-const d=(98+i*62)*s
-c.beginPath();c.ellipse(0,0,d,d*.52,0,0,Math.PI*2);c.strokeStyle='#445477';c.stroke()
-a-=t*.45/(i+1)
-ball(d*Math.cos(a),d*.52*Math.sin(a),r,color,name+' '+Math.round(695700*r/(40*km))+'배')
-})
-requestAnimationFrame(frame)
-}
-requestAnimationFrame(frame)
-</script>
-</html>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+  <h1><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor" stroke="none"/><ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-35 22 22)"/><circle cx="12" cy="8" r="2.5" fill="currentColor"/></svg><span id="title">태양계 여행</span></h1>
+  <nav>
+    <button id="back" hidden>← 태양계로 돌아가기</button>
+    <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.4 12 14M12 17v.1"/></svg>사용법</button>
+  </nav>
+</header>
+<main>
+  <div id="stage" role="group" aria-label="태양과 행성들. Tab 키로 천체의 정보를 볼 수 있어요.">
+    <canvas id="scene" aria-hidden="true"></canvas>
+  </div>
+  <aside id="info" hidden>
+    <button id="close" aria-label="정보 닫기">×</button>
+    <strong id="name"></strong>
+    <div id="fact"></div><small id="detail"></small>
+  </aside>
+</main>
+<footer>
+  <div id="hint">천체에 마우스를 올리거나 눌러 보세요. 키보드는 Tab으로 살펴보세요.</div>
+  <div id="controls">
+    <button id="play"></button>
+    <div class="zoom">
+      <button id="minus" aria-label="축소">−</button><output id="zoom">100%</output><button id="plus" aria-label="확대">+</button>
+    </div>
+    <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>처음 시점</button>
+  </div>
+  <div id="keys">
+    <span><kbd>Option</kbd> + 드래그로 회전</span>
+    <span><kbd>Space</kbd> + 드래그로 이동</span>
+    <span>두 손가락을 벌리거나 모아 확대·축소</span>
+  </div>
+  <div id="note">행성 크기는 태양 기준으로 표시된 배율만큼 키웠어요. 거리는 압축했어요. 원형 궤도와 속도는 설명용이며 현재 위치와 달라요.</div>
+</footer>
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog"><button aria-label="사용법 닫기" autofocus>×</button></form>
+  <h2 id="helpTitle">이렇게 살펴보세요</h2>
+  <p><b>천체 정보</b>　천체나 이름에 마우스를 올리거나 손으로 눌러 보세요. Tab으로 옮겨 가며 읽고 Esc로 닫을 수 있어요.</p>
+  <p><b>회전</b>　Option(Alt)을 누른 채 좌우나 위아래로 드래그하세요. 키보드 방향키로도 회전해요.</p>
+  <p><b>이동</b>　Space를 누른 채 드래그하세요. 터치 화면은 손가락 하나로 끌면 돼요.</p>
+  <p><b>확대·축소</b>　화면이나 트랙패드에서 손가락 두 개를 벌리거나 모으세요. +와 − 버튼으로도 할 수 있어요. ‘처음 시점’은 전체가 보이게 해요.</p>
+  <h2>실제와 어떻게 다른가요?</h2>
+  <p>행성 옆 숫자는 태양과 비교해 지름을 몇 배 키웠는지 알려 줘요. 예를 들어 지구는 약 41배예요. 거리는 멀수록 더 많이 줄였어요. 행성의 시작 위치와 공전 속도는 보기 좋게 정했어요.</p>
+  <p>핼리 혜성은 1968년 1월 20일 기준 궤도로 계산했어요. 혜성의 크기와 꼬리는 알아보기 쉽게 그린 그림이에요. 지금 하늘에서 보이는 위치와 달라요.</p>
+  <p>자료　<a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">NASA JPL 행성 자료</a> · <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P" target="_blank" rel="noopener">핼리 혜성 1P/Halley · JPL 75</a></p>
+</dialog>
+<script src="model.js"></script>
+<script src="camera.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body></html>
