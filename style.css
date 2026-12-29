@@ -67,3 +67,11 @@ kbd{background:#192337;border:1px solid #46516a;padding:2px 8px;border-radius:6p
   nav button{font-size:15px;padding:5px 10px}
   kbd{font-size:14px}
 }
+#history svg,#date{color:#8ceafa}
+#timeline{font-size:17px;color:#e2efff}
+#date{font-size:21px;font-weight:750}
+#source{font-size:16px;color:#c3d3eb;margin:6px auto;max-width:990px}
+.track{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px auto}
+input[type=range]{accent-color:#8ae6fc;width:min(44vw,540px);height:32px;cursor:pointer}
+#near{font-size:16px;min-height:40px}
+summary{cursor:pointer;color:#a3e8ff}

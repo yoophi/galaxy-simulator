@@ -11,6 +11,7 @@
 <header>
   <h1><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor" stroke="none"/><ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-35 22 22)"/><circle cx="12" cy="8" r="2.5" fill="currentColor"/></svg><span id="title">태양계 여행</span></h1>
   <nav>
+    <button id="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><path d="m4 14 11-11M10 20 21 9M12 12l8-8"/></svg>핼리 혜성 1980년대 경로 보기</button>
     <button id="back" hidden>← 태양계로 돌아가기</button>
     <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.4 12 14M12 17v.1"/></svg>사용법</button>
   </nav>
@@ -26,6 +27,12 @@
   </aside>
 </main>
 <footer>
+  <section id="timeline" hidden>
+    <div><output id="date" for="day" aria-live="off"></output> · <span id="distance"></span></div>
+    <div class="track">1980년<input type="range" min="0" max="3652" value="0" id="day" aria-label="혜성의 날짜 선택">1989년
+      <button id="near">태양에 가장 가까울 때</button></div>
+    <div>밝은 선은 지나온 길이에요. 날짜를 움직여 보세요.</div>
+  </section>
   <div id="hint">천체에 마우스를 올리거나 눌러 보세요. 키보드는 Tab으로 살펴보세요.</div>
   <div id="controls">
     <button id="play"></button>
@@ -39,6 +46,7 @@
     <span><kbd>Space</kbd> + 드래그로 이동</span>
     <span>두 손가락을 벌리거나 모아 확대·축소</span>
   </div>
+  <div id="source" hidden><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P" target="_blank" rel="noopener">NASA JPL 75 · 1P/Halley</a> · 1968년 1월 20일(TDB) 기준 궤도로 계산했어요. 실제 관측 기록이나 현재 위치와는 달라요. 거리와 크기는 실제 비율이 아니에요.</div>
   <div id="note">행성 크기는 태양 기준으로 표시된 배율만큼 키웠어요. 거리는 압축했어요. 원형 궤도와 속도는 설명용이며 현재 위치와 달라요.</div>
 </footer>
 <dialog id="help" aria-labelledby="helpTitle">
@@ -51,10 +59,13 @@
   <h2>실제와 어떻게 다른가요?</h2>
   <p>행성 옆 숫자는 태양과 비교해 지름을 몇 배 키웠는지 알려 줘요. 예를 들어 지구는 약 41배예요. 거리는 멀수록 더 많이 줄였어요. 행성의 시작 위치와 공전 속도는 보기 좋게 정했어요.</p>
   <p>핼리 혜성은 1968년 1월 20일 기준 궤도로 계산했어요. 혜성의 크기와 꼬리는 알아보기 쉽게 그린 그림이에요. 지금 하늘에서 보이는 위치와 달라요.</p>
+  <p>1980년대 화면은 태양과 혜성만 놓고 계산한 예상 경로예요. 다른 행성이 끌어당기는 힘과 혜성에서 기체가 뿜어져 나오는 효과는 빼서 실제 통과 날짜와 차이가 날 수 있어요. AU는 지구와 태양 사이의 평균 거리예요.</p>
+  <details><summary>핼리 혜성의 궤도 수치</summary>JPL 75 · 기준시각 1968-01-20 TDB · 주기 약 75.915년 · 이심률 0.967936 · 장반경 17.928635 AU · 근일점 거리 0.574864 AU · 경사 162.1905°</details>
   <p>자료　<a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">NASA JPL 행성 자료</a> · <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P" target="_blank" rel="noopener">핼리 혜성 1P/Halley · JPL 75</a></p>
 </dialog>
 <script src="model.js"></script>
 <script src="camera.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>
+<script src="history.js"></script>
 </body></html>

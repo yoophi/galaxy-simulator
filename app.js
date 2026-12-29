@@ -46,7 +46,7 @@ $('guide').onclick=()=>{$('help').showModal()};
 function invalidate(){dirty=true;dismiss()}
 const resetInput=bindCamera(stage,()=>state.cam,invalidate);
 function resetView(){
-  state.cam=newCamera();
+  state.cam=mode==='history'?newCamera(.8,.09):newCamera();
   invalidate();
 }
 $('reset').onclick=resetView;
@@ -58,7 +58,25 @@ function playback(){
     (state.running?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3l15 9-15 9z')+'"/></svg>'+
     (state.running?'일시정지':'재생');
 }
-$('play').onclick=()=>{state.running=!state.running;playback()};
+$('play').onclick=()=>{
+  if(mode==='history' && state.jd>=endJD)state.jd=startJD;
+  state.running=!state.running;
+  playback();
+};
+function changeMode(next){
+  const previous=mode;
+  mode=next;
+  state=mode==='history'?decade:solar;
+  resetInput();invalidate();
+  for(const id of ['note','hint','history'])$(id).hidden=mode!=='solar';
+  for(const id of ['source','timeline'])$(id).hidden=mode!=='history';
+  $('back').hidden=mode==='solar';
+  $('title').textContent=mode==='history'?'핼리 혜성의 1980년대':'태양계 여행';
+  for(const [body,el] of labels)el.hidden=mode==='history' && body!==sun && body!==halley;
+  playback();resize();
+  $(mode==='solar'?previous:'back').focus();
+}
+$('back').onclick=()=>changeMode('solar');
 window.addEventListener('keydown',e=>{
   if($('help').open)return;
   if(e.key==='Escape')dismiss();
@@ -129,21 +147,26 @@ function path(points,screen,color,width,dash=[]){
 }
 function render(){
   const cam=state.cam;
-  const scale=Math.min((w-96)/1110,(h-96)/580)*cam.zoom;
-  const center={x:w/2+cam.x,y:h/2+cam.y};
+  const history=mode==='history';
+  const scale=Math.max(.1,history?Math.min((w-164)/750,(h-146)/410):
+    Math.min((w-96)/1110,(h-96)/580))*cam.zoom;
+  const center={x:w*(history?.64:.5)+cam.x,y:h*(history?.64:.5)+cam.y};
   const screen=v=>{
     const [x,y,z]=project(v,cam);
     return [center.x+x*scale,center.y+y*scale,z];
   };
   c.clearRect(0,0,w,h);
+  if(history)drawHistory(screen,state.jd);
+  else {
   for(const p of planets){
     c.beginPath();
     c.ellipse(center.x,center.y,p.orbit*scale,p.orbit*scale*Math.abs(Math.sin(cam.pitch)),0,0,TAU);
     c.strokeStyle='#a3c8ff57';c.lineWidth=1.15;c.stroke();
   }
   path(fullPath,screen,'#79e0f597',1.6,[6,7]);
-  const items=bodies.map(body=>{
-    const [x,y,z]=screen(position(body,state.elapsed));
+  }
+  const items=(history?[sun,halley]:bodies).map(body=>{
+    const [x,y,z]=screen(position(body,state.elapsed,state.jd,history));
     return {body,x,y,z,r:body.size*scale};
   });
   placeLabels(items);
@@ -157,7 +180,10 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.1);
   last=now;
   if(state.running&&!$('help').open){
-    state.elapsed+=dt*6;
+    if(mode==='history'){
+      state.jd=Math.min(endJD,state.jd+dt*60);
+      if(state.jd>=endJD){state.running=false;playback()}
+    }else state.elapsed+=dt*6;
     dirty=true;
   }
   if(dirty){render();dirty=false}
