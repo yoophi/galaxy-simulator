@@ -78,3 +78,18 @@ assert.equal(run('flight.progress'),.35);
 els.back.onclick();tick(9200);
 assert.equal(run('JSON.stringify(solar)'),before);
 console.log('PASS: galaxy transition, pause, finish, scale ratio, return flight, slider, camera restoration');
+for(const width of [360,390,768,1366]){
+  els.stage.clientWidth=width;
+  els.stage.clientHeight=width<600?365:520;
+  run('resize();resetView();render()');
+  const boxes=run(`[...labels.values()].map(el=>{
+    const [x,y]=el.style.transform.match(/-?[.0-9]+/g).map(Number);
+    return [x+parseFloat(el.firstChild.style.left),y+parseFloat(el.firstChild.style.top),el.firstChild.style.visibility]
+  })`);
+  for(const [x,y,visibility] of boxes){
+    assert.equal(visibility,'');
+    assert.ok(x>0 && x<width && y>0 && y<els.stage.clientHeight);
+  }
+  for(const [x,y] of boxes)assert.equal(boxes.filter(([u,v])=>Math.abs(x-u)<60 && Math.abs(y-v)<25).length,1);
+}
+console.log('PASS: visible and separated overview labels at four viewport sizes');
