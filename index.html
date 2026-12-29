@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>태양계 여행</title>
+<style>
+body{background:#050918;color:white;margin:0;text-align:center;font:16px system-ui}
+canvas{display:block;width:100%;height:80vh}
+button{background:#ffcc64;color:#191507;font:bold 20px system-ui;border:0;border-radius:32px;padding:12px 25px}
+p{margin:10px;color:#c6d3eb}
+</style>
+<canvas></canvas>
+<button>Ⅱ 일시정지</button>
+<p>행성 크기는 태양 기준 확대 배율로 표시합니다. 거리는 압축했습니다.<br>원형 궤도로 그린 근사 모형이며 실제 천체 위치와 다릅니다.</p>
+<script>
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'), button=document.querySelector('button')
+let running=true,t=0,last=performance.now()
+button.onclick=()=>{running=!running;button.textContent=running?'Ⅱ 일시정지':'▶ 재생'}
+const planets=[
+['수성',2440,7,'#baa89c',0.2],['금성',6052,11,'#ffcb83',2.7],
+['지구',6371,12,'#409aff',4],['화성',3390,9,'#f36f49',5.5],
+['목성',69911,29,'#eac49d',0.6],['토성',58232,24,'#fcd780',2.8],
+['천왕성',25362,17,'#8ae0ed',3.8],['해왕성',24622,17,'#5487ff',5.9]]
+function frame(now){
+if(running)t+=(now-last)/1000
+last=now
+const w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight,s=Math.min(w/1200,h/650)
+c.translate(w/2,h/2)
+c.font='bold 16px system-ui';c.textAlign='center'
+function ball(x,y,r,color,name){
+c.fillStyle=color;c.beginPath();c.arc(x,y,r*s,0,Math.PI*2);c.fill()
+c.fillStyle='white';c.fillText(name,x,y+r*s+20)
+}
+c.shadowBlur=45;c.shadowColor='orange';ball(0,0,40,'#ffca41','태양');c.shadowBlur=0
+planets.forEach(([name,km,r,color,a],i)=>{
+const d=(98+i*62)*s
+c.beginPath();c.ellipse(0,0,d,d*.52,0,0,Math.PI*2);c.strokeStyle='#445477';c.stroke()
+a-=t*.45/(i+1)
+ball(d*Math.cos(a),d*.52*Math.sin(a),r,color,name+' '+Math.round(695700*r/(40*km))+'배')
+})
+requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</html>
