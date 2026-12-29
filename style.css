@@ -15,14 +15,13 @@ nav{flex-wrap:wrap;gap:10px}
 h1{margin:0;font-size:clamp(23px,2.1vw,34px);letter-spacing:-.05em}
 h1 svg{width:42px;height:42px;color:#ffcc61;filter:drop-shadow(0 0 10px #ffae3860)}
 main{position:relative;flex:1;min-height:340px}
-#stage{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-.body{position:absolute;left:0;top:0;display:block;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:none;background:none!important;cursor:inherit;will-change:transform}
+#stage{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;overflow:clip}
+.body{position:absolute;left:0;top:0;display:block;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:none;background:none!important;cursor:pointer;will-change:transform}
 .body span{position:absolute;white-space:nowrap;line-height:26px;padding:0 4px;font-size:18px;font-weight:700;text-shadow:0 1px 4px #000,0 1px 5px #000,0 0 8px #020716;border-radius:7px}
 .body small{font-size:15px;margin-left:5px;color:#c9d5ec;font-weight:550}
 .body:hover span,.body:focus-visible span,.body[aria-pressed=true] span{background:#162139;color:#ffdc8a}
 .body:hover,.body:focus-visible,.body[aria-pressed=true]{box-shadow:0 0 0 2px #ffe6a394}
 #stage[style*="grab"] .body{cursor:inherit}
-.body{cursor:pointer}
 aside,dialog{border:1px solid #829ed864;background:#0c152af7;border-radius:21px;color:inherit;padding:22px;box-shadow:0 16px 50px #0006}
 aside{position:absolute;top:8px;right:3%;max-width:min(350px,94%);z-index:12;font-size:18px}
 aside strong{display:block;font-size:24px;margin-bottom:6px}

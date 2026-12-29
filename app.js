@@ -1,7 +1,11 @@
 const $=id=>document.getElementById(id);
 const stage=$('stage'), canvas=$('scene'), c=canvas.getContext('2d');
 let w,h,dpr,dirty=true,last=performance.now(),mode='solar';
-const solar={cam:newCamera(),running:true,elapsed:0};
+function overview(){
+  // A view closer to overhead keeps the inner orbits apart on narrow screens.
+  return newCamera(stage.clientWidth<650?1.02:.54);
+}
+const solar={cam:overview(),running:true,elapsed:0};
 let state=solar;
 const labels=new Map();
 let pinned=null,preview=null;
@@ -12,12 +16,15 @@ function showInfo(body){
   $('name').textContent=body.name;
   $('name').style.color=body.color;
   $('fact').textContent=body.fact;
-  $('detail').textContent=body===halley?'1P/Halley · 1968년 기준 근사 궤도예요. 현재 위치와 달라요.':
-    body===sun?'태양계의 중심에 있어요.':
-    '한 바퀴 도는 시간은 약 '+(body.days<730?Math.round(body.days)+'일':(body.days/365.25).toFixed(1)+'년')+'이에요. 지름을 약 '+body.factor+'배 키웠어요.';
+  $('detail').textContent=bodyDetail(body);
   const right=labels.get(body).getBoundingClientRect().left>w/2;
   $('info').style.left=right?'3%':'auto';
   $('info').style.right=right?'auto':'3%';
+}
+function bodyDetail(body){
+  return body===halley?'1P/Halley · 1968년 기준 근사 궤도예요. 현재 위치와 달라요.':
+    body===sun?'태양계의 중심에 있어요.':
+    '한 바퀴 도는 시간은 약 '+(body.days<730?Math.round(body.days)+'일':(body.days/365.25).toFixed(1)+'년')+'이에요. 지름을 약 '+body.factor+'배 키웠어요.';
 }
 function dismiss(){
   pinned=preview=null;
@@ -27,7 +34,8 @@ for(const body of bodies){
   const el=document.createElement('button');
   el.className='body';
   el.innerHTML='<span>'+body.name+(body.factor?'<small>'+body.factor+'배</small>':'')+'</span>';
-  el.setAttribute('aria-label',body.name+'. '+body.fact+(body.factor?' 지름 약 '+body.factor+'배 확대.':''));
+  el.setAttribute('aria-label',body.name+'. '+body.fact+' '+bodyDetail(body));
+
   el.setAttribute('aria-pressed','false');
   if(body===sun||body===halley)el.style.color=body.color;
   const show=()=>{preview=body;showInfo(body)};
@@ -36,7 +44,11 @@ for(const body of bodies){
   el.onpointerleave=hide;
   el.onfocus=()=>{if(el.matches(':focus-visible'))show()};
   el.onblur=hide;
-  el.onclick=()=>{pinned===body?dismiss():(pinned=body,showInfo(body))};
+  el.onclick=()=>{
+    if(pinned===body)return dismiss();
+    pinned=body;
+    showInfo(body);
+  };
   stage.append(el);
   labels.set(body,el);
 }
@@ -46,7 +58,7 @@ $('guide').onclick=()=>{$('help').showModal()};
 function invalidate(){dirty=true;dismiss()}
 const resetInput=bindCamera(stage,()=>state.cam,invalidate);
 function resetView(){
-  state.cam=mode==='history'?newCamera(.8,.09):newCamera();
+  state.cam=mode==='history'?newCamera(.8,.09):overview();
   invalidate();
 }
 $('reset').onclick=resetView;
@@ -114,18 +126,22 @@ function placeLabels(items){
     const size=Math.max(40,2*r);
     el.style.width=el.style.height=size+'px';
     el.style.transform='translate('+(x-size/2)+'px,'+(y-size/2)+'px)';
-    const hw=body.factor?49:body===sun?24:46;
+    const hw=body.factor?(w<600?43:50):body===sun?24:46;
     let best=Infinity,lx=x,ly=y;
     const gap=r+(body.id==='saturn'?25:21);
-    for(const [dx,dy] of [[0,gap],[0,-gap],[r+hw+8,0],[-r-hw-8,0],[0,gap+28],[0,-gap-28]]){
+    const options=[[0,gap],[0,-gap],[r+hw+8,0],[-r-hw-8,0]];
+    for(const d of [28,56,84,112]){
+      for(const side of [0,hw,-hw,2*hw,-2*hw])options.push([side,gap+d],[side,-gap-d]);
+    }
+    for(const [dx,dy] of options){
       const u=clamp(x+dx,hw,w-hw),v=clamp(y+dy,15,h-15);
-      let cost=Math.hypot(x+dx-u,y+dy-v);
+      let cost=Math.hypot(x+dx-u,y+dy-v)+.15*Math.hypot(dx,dy);
       for(const other of items){
         if(Math.abs(u-other.x)<hw+other.r && Math.abs(v-other.y)<16+other.r)cost+=120;
       }
       for(const rect of occupied)if(Math.abs(u-rect.u)<hw+rect.hw && Math.abs(v-rect.v)<28)cost+=150;
       if(cost<best){best=cost;lx=u;ly=v}
-      if(!cost)break;
+      if(cost<=gap*.15)break;
     }
     if(x<-r || x>w+r || y<-r || y>h+r) {
       caption.style.visibility='hidden';
@@ -134,6 +150,10 @@ function placeLabels(items){
       caption.style.left=lx-x+size/2+'px';caption.style.top=ly-y+size/2+'px';
       caption.style.transform='translate(-50%,-50%)';
       occupied.push({u:lx,v:ly,hw});
+      if(Math.hypot(lx-x,ly-y)>gap+19){
+        c.strokeStyle=body.color+'85';c.lineWidth=1;
+        c.beginPath();c.moveTo(x,y);c.lineTo(lx,ly);c.stroke();
+      }
     }
   }
 }
@@ -155,9 +175,10 @@ function render(){
   if(mode==='galaxy')return drawGalaxy();
   const cam=state.cam;
   const history=mode==='history';
-  const scale=Math.max(.1,history?Math.min((w-164)/750,(h-146)/410):
-    Math.min((w-96)/1110,(h-96)/580))*cam.zoom;
-  const center={x:w*(history?.64:.5)+cam.x,y:h*(history?.64:.5)+cam.y};
+  const base=history ? Math.min((w-98)/675,(h-130)/410) :
+    Math.min((w-68)/1110,(h-82)/(w<650?900:580));
+  const scale=Math.max(.1,base)*cam.zoom;
+  const center={x:w*(history ? .64 : .5)+cam.x,y:h*(history ? .64 : .5)+cam.y};
   const screen=v=>{
     const [x,y,z]=project(v,cam);
     return [center.x+x*scale,center.y+y*scale,z];
@@ -165,12 +186,12 @@ function render(){
   c.clearRect(0,0,w,h);
   if(history)drawHistory(screen,state.jd);
   else {
-  for(const p of planets){
-    c.beginPath();
-    c.ellipse(center.x,center.y,p.orbit*scale,p.orbit*scale*Math.abs(Math.sin(cam.pitch)),0,0,TAU);
-    c.strokeStyle='#a3c8ff57';c.lineWidth=1.15;c.stroke();
-  }
-  path(fullPath,screen,'#79e0f597',1.6,[6,7]);
+    for(const p of planets){
+      c.beginPath();
+      c.ellipse(center.x,center.y,p.orbit*scale,p.orbit*scale*Math.abs(Math.sin(cam.pitch)),0,0,TAU);
+      c.strokeStyle='#a3c8ff57';c.lineWidth=1.15;c.stroke();
+    }
+    path(fullPath,screen,'#79e0f597',1.6,[6,7]);
   }
   const items=(history?[sun,halley]:bodies).map(body=>{
     const [x,y,z]=screen(position(body,state.elapsed,state.jd,history));
