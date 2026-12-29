@@ -75,3 +75,15 @@ kbd{background:#192337;border:1px solid #46516a;padding:2px 8px;border-radius:6p
 input[type=range]{accent-color:#8ae6fc;width:min(44vw,540px);height:32px;cursor:pointer}
 #near{font-size:16px;min-height:40px}
 summary{cursor:pointer;color:#a3e8ff}
+#galaxy{background:linear-gradient(120deg,#302962,#1d274a);border-color:#a494f3a6}
+#galaxy:hover{background:#493684}
+#galaxy svg{color:#d4baff}
+#voyage{font-size:19px}
+#factor{color:#ffda84;font-size:clamp(26px,3vw,45px);font-variant-numeric:tabular-nums}
+#fly{color:#181226;background:#ffcf72;min-width:155px}
+.explain{font-size:16px;color:#c1cee6}
+#voyage .track{margin:12px auto}
+@media(max-width:600px){
+  #voyage{font-size:17px}
+  .explain{font-size:14px}
+}

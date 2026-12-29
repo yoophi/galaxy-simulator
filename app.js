@@ -66,19 +66,25 @@ $('play').onclick=()=>{
 function changeMode(next){
   const previous=mode;
   mode=next;
-  state=mode==='history'?decade:solar;
+  const galaxy=mode==='galaxy';
+  state=galaxy?flight:mode==='history'?decade:solar;
+  $('voyage').hidden=!galaxy;
+  for(const id of ['controls','keys'])$(id).hidden=galaxy;
+  stage.style.pointerEvents=galaxy?'none':'';
+  stage.setAttribute('aria-label',galaxy?'우리 은하와 태양계의 크기 비교':mode==='history'?'1980년대 핼리 혜성의 경로':'태양계의 천체들');
   resetInput();invalidate();
-  for(const id of ['note','hint','history'])$(id).hidden=mode!=='solar';
+  for(const id of ['note','hint','history','galaxy'])$(id).hidden=mode!=='solar';
   for(const id of ['source','timeline'])$(id).hidden=mode!=='history';
   $('back').hidden=mode==='solar';
-  $('title').textContent=mode==='history'?'핼리 혜성의 1980년대':'태양계 여행';
-  for(const [body,el] of labels)el.hidden=mode==='history' && body!==sun && body!==halley;
-  playback();resize();
+  $('title').textContent=galaxy?'우리 은하':mode==='history'?'핼리 혜성의 1980년대':'태양계 여행';
+  for(const [body,el] of labels)el.hidden=galaxy || mode==='history' && body!==sun && body!==halley;
+  if(!galaxy)playback();
+  resize();
   $(mode==='solar'?previous:'back').focus();
 }
 $('back').onclick=()=>changeMode('solar');
 window.addEventListener('keydown',e=>{
-  if($('help').open)return;
+  if($('help').open || mode==='galaxy')return;
   if(e.key==='Escape')dismiss();
   if(!e.key.startsWith('Arrow') || e.target.matches('input') || e.metaKey || e.ctrlKey)return;
   e.preventDefault();
@@ -146,6 +152,7 @@ function path(points,screen,color,width,dash=[]){
   c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
 }
 function render(){
+  if(mode==='galaxy')return drawGalaxy();
   const cam=state.cam;
   const history=mode==='history';
   const scale=Math.max(.1,history?Math.min((w-164)/750,(h-146)/410):
@@ -180,7 +187,8 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.1);
   last=now;
   if(state.running&&!$('help').open){
-    if(mode==='history'){
+    if(mode==='galaxy')advanceFlight(dt);
+    else if(mode==='history'){
       state.jd=Math.min(endJD,state.jd+dt*60);
       if(state.jd>=endJD){state.running=false;playback()}
     }else state.elapsed+=dt*6;
