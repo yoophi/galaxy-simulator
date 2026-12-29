@@ -12,6 +12,7 @@
   <h1><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="currentColor" stroke="none"/><ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-35 22 22)"/><circle cx="12" cy="8" r="2.5" fill="currentColor"/></svg><span id="title">태양계 여행</span></h1>
   <nav>
     <button id="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><path d="m4 14 11-11M10 20 21 9M12 12l8-8"/></svg>핼리 혜성 1980년대 경로 보기</button>
+    <button id="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15C1 8 14 1 18 7c4 6-9 13-10 7-1-4 6-7 7-4M22 9c1 7-12 14-16 8"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>우리 은하 보기</button>
     <button id="back" hidden>← 태양계로 돌아가기</button>
     <button id="guide" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.4 12 14M12 17v.1"/></svg>사용법</button>
   </nav>
@@ -27,6 +28,14 @@
   </aside>
 </main>
 <footer>
+  <section id="voyage" hidden>
+    <div>해왕성 궤도 지름의 <strong id="factor">1배</strong></div>
+    <div id="compare"></div>
+    <div class="track">태양계<input id="span" type="range" min="0" max="1000" value="0" aria-label="태양계와 우리 은하 사이의 크기 비교">우리 은하
+      <button id="fly">일시정지</button></div>
+    <div class="explain">막대를 움직여 거리를 바꿔 보세요. 노란 표시는 태양계의 자리를 알려 줘요. 별과 은하의 모습은 상상도예요.<br>
+    <a href="https://imagine.gsfc.nasa.gov/science/featured_science/milkyway/" target="_blank" rel="noopener">NASA 자료</a> · 은하 지름 약 10만 광년 · 중심에서 태양계까지 약 2만 6천 광년</div>
+  </section>
   <section id="timeline" hidden>
     <div><output id="date" for="day" aria-live="off"></output> · <span id="distance"></span></div>
     <div class="track">1980년<input type="range" min="0" max="3652" value="0" id="day" aria-label="혜성의 날짜 선택">1989년
@@ -56,6 +65,7 @@
   <p><b>회전</b>　Option(Alt)을 누른 채 좌우나 위아래로 드래그하세요. 키보드 방향키로도 회전해요.</p>
   <p><b>이동</b>　Space를 누른 채 드래그하세요. 터치 화면은 손가락 하나로 끌면 돼요.</p>
   <p><b>확대·축소</b>　화면이나 트랙패드에서 손가락 두 개를 벌리거나 모으세요. +와 − 버튼으로도 할 수 있어요. ‘처음 시점’은 전체가 보이게 해요.</p>
+  <p><b>우리 은하 보기</b>　태양계부터 은하까지 한 번에 멀어져요. 아래 막대를 왼쪽으로 밀면 다시 가까워져요. ‘태양계로 돌아가기’를 누르면 보던 화면으로 돌아가요.</p>
   <h2>실제와 어떻게 다른가요?</h2>
   <p>행성 옆 숫자는 태양과 비교해 지름을 몇 배 키웠는지 알려 줘요. 예를 들어 지구는 약 41배예요. 거리는 멀수록 더 많이 줄였어요. 행성의 시작 위치와 공전 속도는 보기 좋게 정했어요.</p>
   <p>핼리 혜성은 1968년 1월 20일 기준 궤도로 계산했어요. 혜성의 크기와 꼬리는 알아보기 쉽게 그린 그림이에요. 지금 하늘에서 보이는 위치와 달라요.</p>
@@ -68,4 +78,5 @@
 <script src="art.js"></script>
 <script src="app.js"></script>
 <script src="history.js"></script>
+<script src="galaxy.js"></script>
 </body></html>
