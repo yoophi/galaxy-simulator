@@ -46,3 +46,8 @@ near(cam.yaw,.084);near(cam.pitch,.715);near(cam.x,77);
 fire('blur',{},window);
 fire('pointermove',{altKey:true,clientX:890});near(cam.yaw,.084);
 console.log('PASS: touch pinch, focal point, ctrl-wheel, WebKit gesture, zoom bounds, pan, orbit and blur');
+cam=newCamera();
+fire('gesturestart',{clientX:undefined,clientY:undefined});
+fire('gesturechange',{scale:1.5});fire('gestureend');
+near(cam.zoom,1.5);near(cam.x,0);near(cam.y,0);
+console.log('PASS: missing WebKit gesture coordinates use the center');

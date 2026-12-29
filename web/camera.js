@@ -38,7 +38,10 @@ function bindCamera(stage,getCamera,invalidate){
   window.addEventListener('blur',reset);
   function point(e){
     const r=stage.getBoundingClientRect();
-    return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+    return {
+      x:Number.isFinite(e.clientX)?e.clientX-r.left-r.width/2:0,
+      y:Number.isFinite(e.clientY)?e.clientY-r.top-r.height/2:0
+    };
   }
   function pair(){
     const [a,b]=pointers.values();
